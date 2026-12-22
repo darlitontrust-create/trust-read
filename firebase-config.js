@@ -1,10 +1,10 @@
-// Cole aqui o firebaseConfig do seu projeto:
-// Firebase > Configurações do projeto > Seus aplicativos > App da Web
+// Configuração pública do projeto Firebase do Trust Read.
+// Pode ficar no GitHub: quem protege os dados são as regras em firestore.rules.
 window.TR_FIREBASE = {
-  apiKey: "COLE_AQUI",
-  authDomain: "COLE_AQUI",
-  projectId: "COLE_AQUI",
-  storageBucket: "COLE_AQUI",
-  messagingSenderId: "COLE_AQUI",
-  appId: "COLE_AQUI"
+  apiKey: "AIzaSyDci1sMKDRwMbiBbK6D9ydGQmWn3PnVTfc",
+  authDomain: "trust-read.firebaseapp.com",
+  projectId: "trust-read",
+  storageBucket: "trust-read.firebasestorage.app",
+  messagingSenderId: "924400356825",
+  appId: "1:924400356825:web:e7a2b36d68d5d255235dc8"
 };
