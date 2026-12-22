@@ -1,4 +1,10 @@
 {
+ "id": "trust-read",
+ "description": "Leia seus PDFs com notas, sentimentos e evolução de leituras.",
+ "categories": [
+  "books",
+  "education"
+ ],
  "name": "Trust Read",
  "short_name": "Trust Read",
  "lang": "pt-BR",
@@ -23,6 +29,21 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "tela-computador.png",
+   "sizes": "1280x800",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Tela de entrada"
+  },
+  {
+   "src": "tela-celular.png",
+   "sizes": "390x800",
+   "type": "image/png",
+   "label": "Tela de entrada no celular"
   }
  ]
 }

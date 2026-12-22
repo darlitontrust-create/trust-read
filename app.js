@@ -22,7 +22,7 @@ document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{pref.theme=isDark()?'
 theme();
 
 /* ---------- dados: aparelho (IndexedDB) + conta (db privado) ---------- */
-const KINDS=['books','notes','prog','log'],M={books:new Map,notes:new Map,prog:new Map,log:new Map},dirty=new Set;
+const KINDS=['books','notes','prog','log','user'],M={user:new Map,books:new Map,notes:new Map,prog:new Map,log:new Map},dirty=new Set;
 let idb=null,remote=null,syncState='local',seen={};
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const mem=new Map;
@@ -53,7 +53,8 @@ function push(kind,id){ // grava na conta, uma escrita por vez em cada documento
 const sent=new Set;
 async function pushText(id,b){if(sent.has(id)||b.up)return;const t=await get('text/'+id);if(!t)return;
   for(let i=0;i<t.length;i++)await remote.col('text').doc(id+'_'+i).set({b:id,j:t[i]});sent.add(id)}
-function save(kind,id,v){const k=kind+'/'+id;v?M[kind].set(id,v):M[kind].delete(id);dirty.add(k);put(k,v?{v,d:1}:{v:null,d:1,x:1});push(kind,id)}
+let gone=false;
+function save(kind,id,v){if(gone)return;const k=kind+'/'+id;v?M[kind].set(id,v):M[kind].delete(id);dirty.add(k);put(k,v?{v,d:1}:{v:null,d:1,x:1});push(kind,id)}
 async function loadText(b){
   let t=await get('text/'+b.id);
   if(!t&&remote){t=[];for(let i=0;i<b.n;i++){const s=await remote.col('text').doc(b.id+'_'+i).get();if(!s.exists)return null;t.push(s.data().j)}put('text/'+b.id,t)}
@@ -96,6 +97,7 @@ const stat=b=>{const p=M.prog.get(b.id);return p?.end||p?.fin?'lido':p?'lendo':'
 let fSt='',fGe='';
 const last=b=>M.prog.get(b.id)?.at||b.at||0;
 function lib(){
+  me();
   const bs=[...M.books.values()].sort((a,b)=>last(b)-last(a)),h=bs[0];
   $('hero').hidden=!h;$('empty').hidden=!!h;$('shelf').style.visibility=h?'':'hidden';
   if(!h){if(settled){$('et').textContent='Sua estante está vazia';$('ep').textContent='Escolha um PDF com texto. O Trust Read remonta os parágrafos para a letra se ajustar à sua tela, e guarda suas notas e o ponto onde você parou.';$('imp2').hidden=false}$('books').innerHTML='';return}
@@ -352,7 +354,7 @@ let tt=0;function toast(m,a,f){const t=$('toast');t.textContent=m;if(a){const b=
 
 /* ---------- menu ---------- */
 let scr='e',per='7';
-function go2(v){scr=v;for(const k of ['e','p','i'])$('v-'+k).hidden=k!==v;document.querySelectorAll('#menu button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='p')evo();scrollTo(0,0)}
+function go2(v){scr=v;for(const k of ['e','p','i','u'])$('v-'+k).hidden=k!==v;document.querySelectorAll('#menu button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='p')evo();if(v==='u')usr();scrollTo(0,0)}
 $('menu').onclick=e=>{const b=e.target.closest('button');if(b)go2(b.dataset.v)};go2('e');
 $('imp2').onclick=()=>go2('i');
 
@@ -388,23 +390,54 @@ $('bke').onclick=async()=>{const m=$('bkm');m.textContent='Preparando…';
 $('fbk').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('bkm');
   try{const o=JSON.parse(await f.text());if(o.app!=='trust-read')throw 0;const ok=x=>/^[\w-]{1,80}$/.test(x);let n=0;
     for(const [id,b] of Object.entries(o.books)){const t=o.text?.[id];if(!ok(id)||!Array.isArray(t)||!t.every(x=>Array.isArray(JSON.parse(x))))continue;delete b.up;b.id=id;b.n=t.length;await put('text/'+id,t);sent.delete(id);save('books',id,b);n++}
-    for(const k of ['notes','prog','log'])for(const [id,v] of Object.entries(o[k]||{}))if(ok(id)&&v&&typeof v==='object'&&(k!=='prog'||!(M.prog.get(id)?.at>v.at)))save(k,id,v);
+    for(const k of ['notes','prog','log','user'])for(const [id,v] of Object.entries(o[k]||{}))if(ok(id)&&v&&typeof v==='object'&&(k!=='prog'||!(M.prog.get(id)?.at>v.at)))save(k,id,v);
     m.textContent=n===1?'1 livro restaurado, com notas e histórico.':n+' livros restaurados, com notas e histórico.';lib();if(scr==='p')evo()}catch{m.textContent='Este arquivo não é uma cópia do Trust Read.'}};
+
+/* ---------- usuário ---------- */
+const my=()=>M.user.get('me')||{},gu=()=>fb?.u,okImg=u=>/^data:image\/(png|jpeg|webp);base64,/.test(u||'')||/^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(u||'');
+const myName=()=>my().name||gu()?.displayName||'';
+const myPhoto=(p=my())=>p.ph==='no'?'':p.ph==='up'?p.img:gu()?.photoURL||'';
+function avatar(el,url,name){el.textContent='';const ini=()=>{if(name.trim())el.textContent=name.trim()[0].toUpperCase();else el.innerHTML=ic('user')};if(!okImg(url))return ini();const i=new Image;i.alt='';i.referrerPolicy='no-referrer';i.onerror=ini;i.src=url;el.append(i)}
+function me(){avatar($('mav'),myPhoto(),myName());const h=new Date().getHours(),n=myName().split(' ')[0];$('oi').textContent=(h<5||h>=18?'Boa noite':h<12?'Bom dia':'Boa tarde')+(n?', '+n:'')}
+let ud=null;
+function usr(){ud={ph:my().ph||'',img:my().img||''};$('unm').value=myName();avatar($('uav'),myPhoto(ud),myName());const u=gu();$('upg').hidden=!u?.photoURL;$('uac').hidden=$('udw').hidden=!u;$('uin').hidden=!canInst();
+  if(u){const w=t=>t?new Date(t).toLocaleString('pt-BR',{dateStyle:'long',timeStyle:'short'}):'';$('udl').innerHTML=[['E-mail',u.email],['Nome no Google',u.displayName],['Entrada com','Google'],['Conta criada em',w(u.metadata?.creationTime)],['Último login',w(u.metadata?.lastSignInTime)]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}}
+const upv=()=>avatar($('uav'),myPhoto(ud),$('unm').value);
+$('uph').onclick=()=>$('fus').click();$('up0').onclick=()=>{ud.ph='no';upv()};$('upg').onclick=()=>{ud.ph='';upv()};$('unm').oninput=()=>{if(!okImg(myPhoto(ud)))upv()};
+$('fus').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=URL.createObjectURL(f),im=new Image;im.src=o;await im.decode();const n=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,256,256);URL.revokeObjectURL(o);ud={ph:'up',img:c.toDataURL('image/jpeg',.86)};upv()}catch{toast('Não consegui abrir essa imagem')}};
+$('upf').onsubmit=e=>{e.preventDefault();save('user','me',{name:$('unm').value.trim(),ph:ud.ph,img:ud.ph==='up'?ud.img:'',at:Date.now()});me();toast('Perfil salvo')};
+$('udb').onclick=async()=>{const b=$('udb'),m=$('udm');if(b.textContent!=='Apagar tudo'){b.textContent='Apagar tudo';m.textContent='Tem certeza? O Google vai pedir que você confirme seu login, e tudo será apagado em seguida.';return}
+  b.disabled=true;m.textContent='Confirme na janela do Google…';try{try{sessionStorage.removeItem('tr-open')}catch{}await fb.wipe();location.reload()}catch(e){b.disabled=false;b.textContent='Apagar conta';m.textContent=gone?'Parte dos dados foi apagada, mas houve um erro. Recarregue a página e tente de novo.':'Nada foi apagado: o login não foi confirmado.'}};
+
+/* ---------- instalar ---------- */
+const own=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+function canInst(){return !window.claude?.use&&!own()}
+const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1);
+function steps(){$('insl').hidden=false;$('insb').hidden=true;$('insl').innerHTML=(ios?['Abra este site no Safari.','Toque em Compartilhar.','Escolha Adicionar à Tela de Início.']:/Android/.test(UA)?['Abra o menu do navegador (três pontos).','Toque em Instalar aplicativo ou Adicionar à tela inicial.','Se já instalou, abra pelo ícone na sua tela.']:['Use o Chrome ou o Edge.','Clique no ícone de instalar, no fim da barra de endereço, ou procure Instalar no menu do navegador.','Se já instalou, abra pelo ícone do Trust Read.']).map(x=>`<li>${x}</li>`).join('')}
+async function install(){const p=window.TR_INSTALL;if(!p){steps();if(!$('ins').open)$('ins').showModal();return}
+  window.TR_INSTALL=null;p.prompt();const r=await p.userChoice.catch(()=>({}));if(r.outcome==='accepted'){if($('ins').open)$('ins').close();toast('Instalando o Trust Read…')}}
+function offer(){let no;try{no=localStorage.getItem('tr-noinst')||sessionStorage.getItem('tr-later')||sessionStorage.getItem('tr-open')}catch{}if(!canInst()||no)return;
+  setTimeout(()=>{if(book||document.querySelector('dialog[open]')||own())return;$('insl').hidden=true;$('insb').hidden=false;if(ios)steps();$('ins').showModal()},900)}
+$('insb').onclick=$('uib').onclick=$('lin').onclick=install;
+$('insn').onclick=()=>$('ins').close();$('insx').onclick=()=>{try{localStorage.setItem('tr-noinst','1')}catch{}$('ins').close();toast('Você pode instalar depois em Usuário')};
+$('ins').onclose=()=>{try{sessionStorage.setItem('tr-later','1')}catch{}};
+addEventListener('appinstalled',()=>{if($('ins').open)$('ins').close();$('lin').hidden=$('uin').hidden=true;toast('Trust Read instalado')});
 
 /* ---------- entrada ---------- */
 const CFG=window.TR_FIREBASE,useFb=!!(CFG?.apiKey&&!/^COLE/.test(CFG.apiKey));
 const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.9 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-7.9-6.2a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>'.replace(/(\.\d)00\b/g,'$1');
 const flag=(v)=>{try{if(v===undefined)return localStorage.getItem('tr-in');v?localStorage.setItem('tr-in','1'):localStorage.removeItem('tr-in')}catch{}};
-async function enter(who){$('login').hidden=true;$('lib').hidden=false;setSync('local');await openLocal(who);lib();openRemote();setTimeout(settle,10000);
+let dbn='';
+async function enter(who){dbn='trustread'+(who||'');$('login').hidden=true;$('lib').hidden=false;setSync('local');await openLocal(who);lib();openRemote();setTimeout(settle,10000);offer();
   let o,d;try{o=sessionStorage.getItem('tr-open');d=JSON.parse(sessionStorage.getItem('tr-draft'))}catch{}
   if(o&&M.books.has(o)){await openBook(o);if(d&&d.b===o)noteEdit(d,d.isNew),draft()}}
-function door(){$('login').hidden=false;$('lib').hidden=true;const b=$('lgo');b.disabled=false;b.className=useFb?'g':'pri';b.innerHTML=useFb?G+'Continuar com Google':'Entrar na minha estante';
+function door(){$('lin').hidden=!canInst();$('login').hidden=false;$('lib').hidden=true;const b=$('lgo');b.disabled=false;b.className=useFb?'g':'pri';b.innerHTML=useFb?G+'Continuar com Google':'Entrar na minha estante';
   $('lmsg').textContent=useFb?'':window.claude?.use?'Nesta versão você entra com sua conta Claude. O login com Google aparece na versão com Firebase.':'Sem Firebase configurado: tudo fica salvo só neste aparelho.'}
 async function bootFb(){
   const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-',[P,A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(V+m+'.js')));
   const app=P.initializeApp(CFG),auth=A.getAuth(app),db=F.getFirestore(app);auth.languageCode='pt-BR';let inn=false;
   fb={auth,out:()=>A.signOut(auth),login:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider)};
-  A.onAuthStateChanged(auth,u=>{if(!u){if(inn)location.reload();else door();return}if(inn)return;inn=true;
+  A.onAuthStateChanged(auth,u=>{if(!u){if(inn)location.reload();else door();return}if(inn)return;inn=true;fb.u=u;fb.wipe=async()=>{await A.reauthenticateWithPopup(u,new A.GoogleAuthProvider);gone=true;for(const k of [...KINDS,'text']){const q=await F.getDocs(F.collection(db,'users',u.uid,k));for(const d of q.docs)await F.deleteDoc(d.ref)}idb?.close();await new Promise(r=>{const d=indexedDB.deleteDatabase(dbn);d.onsuccess=d.onerror=d.onblocked=r});await A.deleteUser(u)};
     const S=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
     fb.remote={col:k=>{const c=F.collection(db,'users',u.uid,k);return{doc:i=>{const r=F.doc(c,i);return{get:async()=>S(await F.getDoc(r)),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r)}},onSnapshot:(f,e)=>F.onSnapshot(c,{includeMetadataChanges:true},s=>f({docs:s.docs.map(S),metadata:s.metadata}),e)}}};
     enter('-'+u.uid)})}

@@ -1,5 +1,5 @@
 // Abre o app sem internet. O código busca a versão nova primeiro; bibliotecas e fontes ficam guardadas.
-const C = 'trust-read-1', APP = ['./', 'index.html', 'app.js', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png'];
+const C = 'trust-read-2', APP = ['./', 'index.html', 'app.js', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png'];
 const LIB = /^https:\/\/(www\.gstatic\.com\/firebasejs|fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com)\//;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(APP))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('trust-read-') && x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
