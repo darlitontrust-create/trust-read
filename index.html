@@ -80,7 +80,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <div id="acct"><button class="ic th" aria-label="Alternar tema claro e escuro"></button></div></aside>
 <div id="views">
 <section id="v-e"><header id="top" class="band"><div class="in"><p id="oi"></p>
-<div id="hero" hidden><button class="cv" id="hcv" aria-label="Abrir livro"></button><div><h1 id="ht"></h1><p class="by" id="hb"></p><div class="bar"><i id="hp"></i></div><p class="st" id="hs"></p><div class="row"><button class="pri" id="hgo">Continuar lendo</button><button class="gh" id="hed">Editar e classificar</button></div><div id="moodrow"></div></div></div>
+<div id="hero" hidden><button class="cv" id="hcv" aria-label="Abrir livro"></button><div><h1 id="ht"></h1><p class="by" id="hb"></p><div class="bar"><i id="hp"></i></div><p class="st" id="hs"></p><div class="row"><button class="pri" id="hgo">Continuar lendo</button><button class="gh" id="hre" hidden>Ler do início</button><button class="gh" id="hed">Editar e classificar</button></div><div id="moodrow"></div></div></div>
 <div id="empty"><h1 id="et">Buscando sua estante…</h1><p id="ep">Um instante.</p><button class="pri" id="imp2" hidden>Importar o primeiro PDF</button></div>
 </div></header>
 <main id="shelf" class="band"><div class="in"><div id="tools"><h2>Estante</h2><div class="chips" id="fst" role="group" aria-label="Situação"></div><select id="fge" aria-label="Gênero"></select><select id="ford" aria-label="Ordenar"><option value="rec">Lidos por último</option><option value="est">Melhor classificação</option><option value="tit">Título</option><option value="aut">Autor</option></select></div><div id="books"></div></div></main></section>
@@ -93,7 +93,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .lv{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line);align-items:center}.lv .cv{box-shadow:none;border-radius:3px}.lv .gen{font-size:8px;padding:6px}.lv .gen small{display:none}.lv .bar{background:var(--line);margin:8px 0 6px}.lv small{color:var(--mut);font-size:14px}
 .se{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:10px;align-items:center;padding:5px 0}.se i{display:block;height:14px;border-radius:7px}.se b{text-align:right}
 #dz{border:2.5px dashed var(--line);border-radius:18px;display:grid;justify-items:center;text-align:center;gap:12px;padding:clamp(34px,8vw,80px) 20px;margin-block:30px}#dz svg{width:54px;height:54px;color:var(--link);stroke-width:1.4}body.drop #dz{border-color:var(--acc);background:var(--soft)}#dz p{color:var(--mut);max-width:32em}
-.fx{backface-visibility:hidden;-webkit-backface-visibility:hidden}#fold{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:4}#fold .hf,#fold .lf,#fold .fx{position:absolute;top:0;bottom:0}#fold .hf,#fold .fx{overflow:clip;background:var(--page)}#fold .lf{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}#fold .fx{left:0;right:0}#fold .bk0{transform:rotateY(180deg);background:var(--soft)}#fold .in0{position:absolute;top:0;bottom:0}#fold .sh{position:absolute;inset:0;background:#000;opacity:0}#fold .ed{position:absolute;top:0;bottom:0;width:46px}
+.fx{backface-visibility:hidden;-webkit-backface-visibility:hidden}#fold{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:4}#fold .hf,#fold .lf,#fold .fx{position:absolute;top:0;bottom:0}#fold .bd{position:absolute;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}#fold .hf,#fold .fx{overflow:clip;background:var(--paper)}#fold .lf{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}#fold .fx{left:0;right:0}#fold .bk0{transform:rotateY(180deg)}#fold .in0{position:absolute;top:0;bottom:0}#fold .sh{position:absolute;inset:0;background:#000;opacity:0}#fold .ed{position:absolute;top:0;bottom:0;width:46px}
 </style>
 <section id="v-p" hidden><header class="hd band"><div class="in"><h1>Evolução de Leituras</h1><p id="evs"></p><div class="fig" id="fig"></div></div></header><main id="ev" class="band"><div class="in"><div><div class="hr"><h2 id="brh">Tempo de leitura</h2><div class="seg" id="per" role="group" aria-label="Período"></div></div><div id="brs"></div></div><div><h2>Livros</h2><div id="lvs"></div></div><div id="sew"><h2>O que você sentiu lendo</h2><div id="ses"></div></div></div></main></section>
 <section id="v-i" hidden><header class="hd band"><div class="in"><h1>Importar PDF</h1><p>Depois de escolher o arquivo, você confere título, autor, gênero e capa.</p></div></header><main class="band" style="flex:1"><div class="in" id="dz"><svg class="i"><use href="#i-up"/></svg><h2>Arraste o PDF para cá</h2><p>O arquivo precisa ter texto. PDFs feitos só de fotos não se ajustam ao tamanho da letra.</p><button class="pri" id="imp1">Escolher PDF</button></div></main></section>
@@ -126,12 +126,26 @@ mark.p{background:var(--p)!important}mark.b{background:var(--b)!important}mark.g
 .fl mark.hit{outline:2px solid var(--acc)}
 #rib{position:absolute;top:0;right:max(18px,3vw);width:26px;height:46px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);pointer-events:none}
 .sd{position:absolute;top:50%;translate:0 -50%;z-index:2;color:var(--mut)}#pv{left:10px}#nx{right:10px}@media(max-width:760px){.sd{display:none}}
-#rf{gap:12px;padding-inline:max(14px,2vw)}#loc{font-weight:600;font-size:14px;padding:0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}#left{font-size:14px;color:var(--mut);white-space:nowrap}
+#rf{gap:12px;padding-inline:max(14px,2vw)}#loc{flex:none;text-align:left;font-weight:600;font-size:14px;padding:0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}#left{font-size:14px;color:var(--mut);white-space:nowrap}
 input[type=range]{-webkit-appearance:none;appearance:none;background:none;flex:1;height:44px;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--acc) var(--f,0%),var(--line) var(--f,0%))}input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--acc) var(--f,0%),var(--line) var(--f,0%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);margin-top:-7.5px}input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--acc)}
-#rd.zen #rb,#rd.zen #rf{opacity:0;pointer-events:none}
-#rd.zen #rb:focus-within,#rd.zen #rf:focus-within{opacity:1;pointer-events:auto}
+#rd.zen #rb>:not(#bk),#rd.zen #rf{opacity:0;pointer-events:none}
+#rd.zen #rb:focus-within>*,#rd.zen #rf:focus-within{opacity:1;pointer-events:auto}
+#rb>*{transition:opacity .2s}#bk{display:flex;align-items:center;gap:6px;padding:0 12px 0 8px;font-weight:600;flex:none}#bk:hover{background:var(--soft)}#bk kbd{font:500 13px Figtree,sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:4px}
+@media(hover:none),(max-width:760px){#bk kbd{display:none}}@media(max-width:600px){#bk{padding:0;width:44px;justify-content:center}#bk span{display:none}}
+/* folha do livro */
+#rd{--desk:#f1f3f2;--paper:#fdfdfb;--fold:#0000001f;--rule:#c9d1cf;--edge:#0000;--stk:#d6dcda;--stk2:#eceFee}
+html.d #rd{--desk:#0b100f;--paper:#121918;--fold:#00000073;--rule:#3a4745;--stk:#26312f;--stk2:#18201f}
+#rd.cla{--desk:#e6dfd0;--paper:#fffdf6;--ink:#2b231a;--fold:#6b4a1540;--rule:#cdb98f;--edge:#d9a94459;--stk:#cbb78c;--stk2:#f6ecd2;--page:var(--desk);--soft:#0000000f;--line:#d3c8b1;--mut:#665c4a}
+html.d #rd.cla{--desk:#100d09;--paper:#1c1813;--ink:#ded5c5;--fold:#0000008c;--rule:#57482e;--edge:#b0782a3d;--stk:#4a3c25;--stk2:#2a2318;--soft:#ffffff12;--line:#38301f;--mut:#a59a86}
+#rd{background:var(--desk)}
+.pp{position:absolute;background:var(--paper);border-radius:3px;box-shadow:inset 0 0 0 1px var(--rule),inset 0 0 14px var(--edge),inset 0 0 58px var(--edge)}
+.pp.two::before{content:"";position:absolute;inset:1px 0;background:linear-gradient(90deg,#0000 calc(50% - 46px),var(--fold) 50%,#0000 calc(50% + 46px))}
+.pp.two::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:var(--rule)}
+#pp{box-shadow:inset 0 0 0 1px var(--rule),inset 0 0 14px var(--edge),inset 0 0 58px var(--edge),0 10px 26px #0000002e}
+#rd.pil #pp{box-shadow:inset 0 0 0 1px var(--rule),inset 0 0 14px var(--edge),inset 0 0 58px var(--edge),2px 1px 0 var(--stk2),3px 1px 0 var(--stk),5px 2px 0 var(--stk2),6px 2px 0 var(--stk),8px 3px 0 var(--stk2),9px 3px 0 var(--stk),-2px 1px 0 var(--stk2),-3px 1px 0 var(--stk),-5px 2px 0 var(--stk2),-6px 2px 0 var(--stk),-8px 3px 0 var(--stk2),-9px 3px 0 var(--stk),0 14px 30px #0000003d}
+#rd #sel{background:#17211f;color:#fff}
 #sel{position:absolute;bottom:10px;left:50%;translate:-50% 0;z-index:5;background:var(--ink);color:var(--page);border-radius:16px;padding:6px;width:min(500px,calc(100vw - 20px));box-shadow:0 10px 30px #0006}
 #sel .row{gap:0;justify-content:space-between;flex-wrap:nowrap}#sel button{padding:0;flex:1;font-size:23px;min-height:46px}#sel .t button{font-size:15px;font-weight:600}
 .dot{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:middle;border:2px solid #0003}
@@ -139,13 +153,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 @media(max-width:600px){#left{display:none}#btxt{display:none}}
 </style>
 <div id="rd" hidden>
-<div id="rb"><button class="ic" id="bk" aria-label="Voltar à estante"><svg class="i"><use href="#i-back"/></svg></button><div id="rt"></div>
+<div id="rb"><button id="bk" aria-label="Voltar ao menu" title="Voltar ao menu (Esc)"><svg class="i"><use href="#i-back"/></svg><span>Menu</span><kbd>Esc</kbd></button><div id="rt"></div>
 <button id="mk" style="display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:600"><svg class="i"><use href="#i-mark"/></svg><span id="btxt">Parei aqui</span></button>
 <button class="ic" id="bn" aria-label="Nota nesta página"><svg class="i"><use href="#i-note"/></svg></button>
 <button class="ic" id="bl" aria-label="Notas, índice e busca"><svg class="i"><use href="#i-list"/></svg></button>
 <button class="ic" id="ba" aria-label="Letra e exibição" style="font:600 19px Literata,serif">Aa</button>
 <button class="ic th" aria-label="Alternar tema claro e escuro"></button></div>
-<div id="stage"><button class="ic sd" id="pv" aria-label="Página anterior"><svg class="i"><use href="#i-back"/></svg></button><div id="win" class="wn"><div id="flow" class="fl" lang="pt-BR"></div></div><button class="ic sd" id="nx" aria-label="Próxima página"><svg class="i"><use href="#i-fwd"/></svg></button><div id="rib" hidden></div>
+<div id="stage"><button class="ic sd" id="pv" aria-label="Página anterior"><svg class="i"><use href="#i-back"/></svg></button><div id="pp" class="pp" aria-hidden="true"></div><div id="win" class="wn"><div id="flow" class="fl" lang="pt-BR"></div></div><button class="ic sd" id="nx" aria-label="Próxima página"><svg class="i"><use href="#i-fwd"/></svg></button><div id="rib" hidden></div>
 <div id="sel" hidden role="toolbar" aria-label="Marcar trecho"><div class="row" id="sm"></div><div class="row t" id="sc"></div></div></div>
 <div id="rf"><button id="loc" title="Trocar entre página e percentual"></button><input type="range" id="sl" min="0" max="1000" aria-label="Posição no livro"><span id="left"></span></div></div>
 

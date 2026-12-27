@@ -22,4 +22,4 @@ O desenho está em `index.html`, no símbolo `id="logo"`. Troque também `icon-1
 
 ## Atualizar
 
-Ao publicar uma versão nova, aumente o número em `trust-read-2` em `sw.js`.
+Ao publicar uma versão nova, aumente o número em `trust-read-4` em `sw.js`.
